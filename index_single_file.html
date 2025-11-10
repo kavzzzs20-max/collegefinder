@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Finder</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header styles */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Filter section styles */
+        .filters {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .filter-group select {
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .filter-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-group button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+
+        #searchBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #searchBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #resetBtn {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #e9ecef;
+        }
+
+        #resetBtn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        /* Results summary */
+        .results-summary {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-summary p {
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        #collegeCount {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        /* Loading spinner */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 20px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* College grid */
+        .college-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* College card styles */
+        .college-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 5px solid #667eea;
+        }
+
+        .college-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .college-card h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            line-height: 1.4;
+        }
+
+        .college-info {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .college-info strong {
+            color: #4a5568;
+            min-width: 100px;
+            font-size: 0.9rem;
+        }
+
+        .college-info span {
+            color: #718096;
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .college-type {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .university-type {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .website-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .website-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            background: white;
+            color: #6c757d;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* No results message */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-results h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .no-results p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .filters {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .filter-group {
+                margin-bottom: 15px;
+            }
+            
+            .filter-group:last-child {
+                margin-bottom: 0;
+            }
+            
+            .filter-group button {
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .college-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .college-card {
+                padding: 20px;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            
+            .pagination button {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            header p {
+                font-size: 1rem;
+            }
+            
+            .college-info {
+                flex-direction: column;
+                gap: 2px;
+            }
+            
+            .college-info strong {
+                min-width: auto;
+                margin-bottom: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>College Finder</h1>
+            <p>Find colleges based on state and university type</p>
+        </header>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="stateSelect">Select State:</label>
+                <select id="stateSelect">
+                    <option value="">All States</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="universityTypeSelect">Select University Type:</label>
+                <select id="universityTypeSelect">
+                    <option value="">All University Types</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <button id="searchBtn" onclick="filterColleges()">Search Colleges</button>
+                <button id="resetBtn" onclick="resetFilters()">Reset Filters</button>
+            </div>
+        </div>
+
+        <div class="results-summary">
+            <p id="resultCount">Total colleges: <span id="collegeCount">0</span></p>
+        </div>
+
+        <div class="loading" id="loadingSpinner" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading colleges...</p>
+        </div>
+
+        <div class="college-grid" id="collegeGrid">
+            <!-- College cards will be dynamically inserted here -->
+        </div>
+
+        <div class="pagination" id="pagination">
+            <!-- Pagination controls will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let collegesData = [];
+        let filteredColleges = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCSVData();
+        });
+
+        // Function to load and parse CSV data
+        async function loadCSVData() {
+            showLoading(true);
+            
+            try {
+                const response = await fetch('College.csv');
+                const csvText = await response.text();
+                
+                // Parse CSV data
+                collegesData = parseCSV(csvText);
+                
+                // Populate filter dropdowns
+                populateFilters();
+                
+                // Display all colleges initially
+                filteredColleges = [...collegesData];
+                displayColleges();
+                updateResultCount();
+                
+            } catch (error) {
+                console.error('Error loading CSV data:', error);
+                document.getElementById('collegeGrid').innerHTML = `
+                    <div class="no-results">
+                        <h3>Error Loading Data</h3>
+                        <p>Please make sure the College.csv file is in the same directory as this HTML file.</p>
+                    </div>
+                `;
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Function to parse CSV text into JSON objects
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            const headers = lines[0].split(',').map(header => header.trim().replace(/"/g, ''));
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                
+                // Handle CSV parsing with commas inside quoted fields
+                const values = parseCSVLine(lines[i]);
+                if (values.length >= headers.length) {
+                    const college = {};
+                    headers.forEach((header, index) => {
+                        college[header] = values[index] ? values[index].trim().replace(/"/g, '') : '';
+                    });
+                    data.push(college);
+                }
+            }
+            
+            return data;
+        }
+
+        // Function to parse a single CSV line handling commas in quoted fields
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            result.push(current);
+            return result;
+        }
+
+        // Function to populate filter dropdowns
+        function populateFilters() {
+            const stateSelect = document.getElementById('stateSelect');
+            const universityTypeSelect = document.getElementById('universityTypeSelect');
+            
+            // Get unique states
+            const states = [...new Set(collegesData.map(college => college.State))].sort();
+            states.forEach(state => {
+                if (state) {
+                    const option = document.createElement('option');
+                    option.value = state;
+                    option.textContent = state;
+                    stateSelect.appendChild(option);
+                }
+            });
+            
+            // Get unique university types
+            const universityTypes = [...new Set(collegesData.map(college => college['University Type']))].sort();
+            universityTypes.forEach(type => {
+                if (type) {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    universityTypeSelect.appendChild(option);
+                }
+            });
+        }
+
+        // Function to filter colleges based on selected criteria
+        function filterColleges() {
+            showLoading(true);
+            
+            // Small delay to show loading spinner
+            setTimeout(() => {
+                const selectedState = document.getElementById('stateSelect').value;
+                const selectedUniversityType = document.getElementById('universityTypeSelect').value;
+                
+                filteredColleges = collegesData.filter(college => {
+                    const stateMatch = !selectedState || college.State === selectedState;
+                    const universityTypeMatch = !selectedUniversityType || college['University Type'] === selectedUniversityType;
+                    
+                    return stateMatch && universityTypeMatch;
+                });
+                
+                currentPage = 1;
+                displayColleges();
+                updateResultCount();
+                showLoading(false);
+            }, 500);
+        }
+
+        // Function to reset all filters
+        function resetFilters() {
+            document.getElementById('stateSelect').value = '';
+            document.getElementById('universityTypeSelect').value = '';
+            
+            filteredColleges = [...collegesData];
+            currentPage = 1;
+            displayColleges();
+            updateResultCount();
+        }
+
+        // Function to display colleges with pagination
+        function displayColleges() {
+            const collegeGrid = document.getElementById('collegeGrid');
+            
+            if (filteredColleges.length === 0) {
+                collegeGrid.innerHTML = `
+                    <div class="no-results">
+                        <h3>No Colleges Found</h3>
+                        <p>Try adjusting your search criteria to find colleges.</p>
+                    </div>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+            
+            // Calculate pagination
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const collegesToShow = filteredColleges.slice(startIndex, endIndex);
+            
+            // Generate college cards HTML
+            const collegeCardsHTML = collegesToShow.map(college => createCollegeCard(college)).join('');
+            collegeGrid.innerHTML = collegeCardsHTML;
+            
+            // Generate pagination
+            generatePagination();
+        }
+
+        // Function to create a college card HTML
+        function createCollegeCard(college) {
+            const websiteLink = college.Website && college.Website !== '' ? 
+                `<a href="${formatWebsiteURL(college.Website)}" target="_blank" class="website-link">Visit Website</a>` : '';
+            
+            return `
+                <div class="college-card">
+                    <h3>${college['College Name'] || 'N/A'}</h3>
+                    <div class="college-info">
+                        <strong>State:</strong>
+                        <span>${college.State || 'N/A'}</span>
+                    </div>
+                    <div class="college-info">
+                        <strong>District:</strong>
+                        <span>${college.District || 'N/A'}</span>
+                    </div>
+                    <div class="college-info">
+                        <strong>University:</strong>
+                        <span>${college['University Name'] || 'N/A'}</span>
+                    </div>
+                    <div class="college-info">
+                        <strong>Address:</strong>
+                        <span>${college.Address || 'N/A'}</span>
+                    </div>
+                    <div class="college-info">
+                        <strong>Management:</strong>
+                        <span>${college.Management || 'N/A'}</span>
+                    </div>
+                    <div class="college-info">
+                        <strong>Established:</strong>
+                        <span>${college['Year of Establishment'] || 'N/A'}</span>
+                    </div>
+                    <div class="college-info">
+                        <strong>Specialization:</strong>
+                        <span>${college['Specialised in'] || 'N/A'}</span>
+                    </div>
+                    <div class="college-type">${college['College Type'] || 'N/A'}</div>
+                    <div class="university-type">${college['University Type'] || 'N/A'}</div>
+                    ${websiteLink}
+                </div>
+            `;
+        }
+
+        // Function to format website URL
+        function formatWebsiteURL(url) {
+            if (!url || url === '') return '#';
+            
+            // Add protocol if missing
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                return 'http://' + url;
+            }
+            return url;
+        }
+
+        // Function to generate pagination controls
+        function generatePagination() {
+            const totalPages = Math.ceil(filteredColleges.length / itemsPerPage);
+            const paginationContainer = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            // Previous button
+            paginationHTML += `
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                    Previous
+                </button>
+            `;
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (startPage > 1) {
+                paginationHTML += `<button onclick="changePage(1)">1</button>`;
+                if (startPage > 2) {
+                    paginationHTML += `<span>...</span>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <button onclick="changePage(${i})" ${i === currentPage ? 'class="active"' : ''}>
+                        ${i}
+                    </button>
+                `;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    paginationHTML += `<span>...</span>`;
+                }
+                paginationHTML += `<button onclick="changePage(${totalPages})">${totalPages}</button>`;
+            }
+            
+            // Next button
+            paginationHTML += `
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                    Next
+                </button>
+            `;
+            
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        // Function to change page
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredColleges.length / itemsPerPage);
+            
+            if (page < 1 || page > totalPages) return;
+            
+            currentPage = page;
+            displayColleges();
+            
+            // Scroll to top of results
+            document.querySelector('.results-summary').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Function to update result count
+        function updateResultCount() {
+            document.getElementById('collegeCount').textContent = filteredColleges.length;
+        }
+
+        // Function to show/hide loading spinner
+        function showLoading(show) {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const collegeGrid = document.getElementById('collegeGrid');
+            
+            if (show) {
+                loadingSpinner.style.display = 'block';
+                collegeGrid.style.display = 'none';
+            } else {
+                loadingSpinner.style.display = 'none';
+                collegeGrid.style.display = 'grid';
+            }
+        }
+
+        // Add event listeners for Enter key on filters
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('stateSelect').addEventListener('change', filterColleges);
+            document.getElementById('universityTypeSelect').addEventListener('change', filterColleges);
+        });
+
+        // Add search functionality on Enter key
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                filterColleges();
+            }
+        });
+    </script>
+</body>
+</html>
